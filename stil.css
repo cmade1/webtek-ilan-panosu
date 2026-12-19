@@ -105,9 +105,18 @@ h2 {
 }
 
 #ilanlar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
   padding: 0;
   margin: 1rem 0 0;
   list-style: none;
+}
+
+.form-izgara {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
 }
 
 .kart {
@@ -243,4 +252,23 @@ footer {
   border-top: 1px solid var(--kenarlik);
   color: var(--ikincil-metin);
   font-size: 0.95rem;
+}
+
+@media (min-width: 700px) {
+  .ust-bar {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  #ilanlar,
+  .form-izgara {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  #ilanlar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
