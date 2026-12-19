@@ -2,9 +2,35 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Staj ve İş İlanı Panosu</title>
 </head>
 <body>
-  <h1>Staj ve İş İlanı Panosu</h1>
+  <header>
+    <div class="kapsayici ust-bar">
+      <div class="baslik-alani">
+        <h1>Staj ve İş İlanı Panosu</h1>
+        <p>Öğrencilere yönelik güncel staj ve iş ilanlarını inceleyin, alanınıza göre süzün ve listenize ekleyin.</p>
+      </div>
+      <nav aria-label="Sayfa bölümleri">
+        <a href="#ilan-bolumu">İlanlar</a>
+        <a href="#basvuru-bolumu">Başvuru</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="kapsayici">
+    <section id="ilan-bolumu" aria-labelledby="ilan-basligi">
+      <h2 id="ilan-basligi">Açık İlanlar</h2>
+      <p id="durum" role="status"></p>
+      <ul id="ilanlar"></ul>
+    </section>
+
+    <section id="basvuru-bolumu" aria-labelledby="basvuru-basligi">
+      <h2 id="basvuru-basligi">Başvuru Formu</h2>
+    </section>
+  </main>
+
+  <footer class="kapsayici">Yavuz Çatalbaş, 2026</footer>
 </body>
 </html>
