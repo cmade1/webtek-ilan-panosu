@@ -7,6 +7,7 @@ const $ = (secici) => document.querySelector(secici);
 const ALAN_ADI = { "on-yuz": "Ön yüz", "arka-uc": "Arka uç", veri: "Veri", sistem: "Sistem" };
 
 let ilanlar = [];
+let veriHazir = false;
 
 // Dört durum tek yerden yönetilir: yukleniyor, bos, hata, veri.
 function durum(tur, mesaj) {
@@ -46,6 +47,23 @@ function ciz(liste) {
   else durum("veri", `${liste.length} ilan`);
 }
 
+function suz() {
+  if (!veriHazir) return;
+  const alan = $("#alan").value;
+  const sorgu = $("#arama").value.trim().toLocaleLowerCase("tr-TR");
+  const suzulmus = ilanlar.filter((ilan) => {
+    const alanUygun = !alan || ilan.alan === alan;
+    const metinUygun = !sorgu ||
+      ilan.pozisyon.toLocaleLowerCase("tr-TR").includes(sorgu) ||
+      ilan.firma.toLocaleLowerCase("tr-TR").includes(sorgu);
+    return alanUygun && metinUygun;
+  });
+  ciz(suzulmus);
+}
+
+$("#alan").addEventListener("change", suz);
+$("#arama").addEventListener("input", suz);
+
 async function baslat() {
   durum("yukleniyor", "İlanlar yükleniyor...");
   try {
@@ -55,7 +73,8 @@ async function baslat() {
     }
 
     ilanlar = await yanit.json();
-    ciz(ilanlar);
+    veriHazir = true;
+    suz();
   } catch (hata) {
     durum("hata", "İlanlar yüklenemedi: " + hata.message);
   }
