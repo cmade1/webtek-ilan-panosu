@@ -1,0 +1,12 @@
+// veri.js: ilanları getirir. Sayfayla ilgili hiçbir şey bilmez.
+export async function ilanlariGetir(adres) {
+  const yanit = await fetch(adres);
+  if (!yanit.ok) {
+    throw new Error("HTTP " + yanit.status);
+  }
+  const ilanlar = await yanit.json();
+  if (!Array.isArray(ilanlar)) {
+    throw new Error("İlan verisi bir dizi olmalı.");
+  }
+  return ilanlar;
+}
