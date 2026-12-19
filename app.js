@@ -2,12 +2,34 @@
 // Sayfayı Live Server ile açın. file:// ile açılan sayfada fetch çalışmaz.
 
 const ADRES = "ilanlar.json";
+const ANAHTAR = "basvuracaklarim";
 const $ = (secici) => document.querySelector(secici);
 
 const ALAN_ADI = { "on-yuz": "Ön yüz", "arka-uc": "Arka uç", veri: "Veri", sistem: "Sistem" };
 
 let ilanlar = [];
+let kaydedilenler = listeyiOku();
 let veriHazir = false;
+
+function listeyiOku() {
+  try {
+    const ham = localStorage.getItem(ANAHTAR);
+    const liste = JSON.parse(ham ?? "[]");
+    return Array.isArray(liste) ? [...new Set(liste.filter(Number.isInteger))] : [];
+  } catch {
+    return [];
+  }
+}
+
+function sayaciGuncelle() {
+  $("#liste-sayisi").textContent = "Başvuracaklarım: " + kaydedilenler.length;
+}
+
+function dugmeyiGuncelle(dugme, id) {
+  const kayitli = kaydedilenler.includes(id);
+  dugme.textContent = kayitli ? "Listemden çıkar" : "Listeme ekle";
+  dugme.setAttribute("aria-pressed", String(kayitli));
+}
 
 // Dört durum tek yerden yönetilir: yukleniyor, bos, hata, veri.
 function durum(tur, mesaj) {
@@ -36,7 +58,12 @@ function kart(ilan) {
   const aciklama = document.createElement("p");
   aciklama.textContent = ilan.aciklama;
 
-  li.append(baslik, firma, bilgi, aciklama);
+  const dugme = document.createElement("button");
+  dugme.type = "button";
+  dugme.className = "basvur";
+  dugmeyiGuncelle(dugme, ilan.id);
+
+  li.append(baslik, firma, bilgi, aciklama, dugme);
   return li;
 }
 
@@ -63,8 +90,25 @@ function suz() {
 
 $("#alan").addEventListener("change", suz);
 $("#arama").addEventListener("input", suz);
+$("#ilanlar").addEventListener("click", (olay) => {
+  const dugme = olay.target.closest(".basvur");
+  if (!dugme) return;
+  const id = Number(dugme.closest("li").dataset.id);
+  const yeniListe = kaydedilenler.includes(id)
+    ? kaydedilenler.filter((kayit) => kayit !== id)
+    : [...kaydedilenler, id];
+  try {
+    localStorage.setItem(ANAHTAR, JSON.stringify(yeniListe));
+    kaydedilenler = yeniListe;
+    dugmeyiGuncelle(dugme, id);
+    sayaciGuncelle();
+  } catch {
+    durum("hata", "Liste kaydedilemedi.");
+  }
+});
 
 async function baslat() {
+  sayaciGuncelle();
   durum("yukleniyor", "İlanlar yükleniyor...");
   try {
     const yanit = await fetch(ADRES);
